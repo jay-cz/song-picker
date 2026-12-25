@@ -168,7 +168,8 @@ let last = null;
 
 for (const g of values("genres")) {
   const b = el("button", g);
-  b.append(el("span", String(songs.filter(s => s.genres.includes(g)).length)));
+  b.dataset.genre = g;
+  b.append(el("span"));
   b.type = "button";
   b.setAttribute("aria-pressed", "false");
   b.onclick = () => {
@@ -184,15 +185,17 @@ for (const [id, key, all] of [["lang", "langs", "All languages"], ["tag", "tags"
   $(id).onchange = render;
 }
 $("search").oninput = render;
+$("lang").value = "En"; // The language selected when the page opens; "" means all.
 
-function matches() {
+// Songs that fit every filter except genre.
+function inScope() {
   const q = plain($("search").value.trim());
   return songs.filter(s =>
-    (!chosen.size || s.genres.some(g => chosen.has(g))) &&
     (!$("lang").value || s.langs.includes($("lang").value)) &&
     (!$("tag").value || s.tags.includes($("tag").value)) &&
     s.text.includes(q));
 }
+const matches = () => inScope().filter(s => !chosen.size || s.genres.some(g => chosen.has(g)));
 
 function links(s) {
   const box = el("div", "", "links");
@@ -212,7 +215,9 @@ function links(s) {
 const details = s => [s.Autor === "-" ? "" : s.Autor, s.genres.join(", "), s.Capo && "Capo / key: " + s.Capo].filter(Boolean).join(" · ");
 
 function render() {
-  const found = matches();
+  const found = matches(), scope = inScope();
+  for (const b of $("genres").querySelectorAll("button"))
+    b.lastChild.textContent = scope.filter(s => s.genres.includes(b.dataset.genre)).length;
   $("count").textContent = found.length ? `${found.length} of ${songs.length} songs` : "No songs match. Try fewer filters.";
   $("random").disabled = !found.length;
   $("clear").hidden = !(chosen.size || $("lang").value || $("tag").value || $("search").value);
