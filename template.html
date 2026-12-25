@@ -18,15 +18,15 @@
 <style>
 /*FONTS*/
 /* To change a theme, edit its colours here. */
-[data-theme=stage] { color-scheme:dark; --bg:#17111f; --panel:#231a2e; --text:#f6effb; --muted:#b9a9c6; --line:#43344f; --accent:#ffb52e; --on:#241500; --string:#d9d2e0;
+[data-theme=stage] { color-scheme:dark; --bg:#17111f; --panel:#231a2e; --text:#f6effb; --muted:#b9a9c6; --line:#43344f; --accent:#ffb52e; --on:#241500; --pop:#ff4f9a; --string:#d9d2e0;
   --scene:conic-gradient(from 150deg at 18% -60px,transparent 0deg,#ff4f9a66 9deg 15deg,transparent 24deg),conic-gradient(from 186deg at 82% -60px,transparent 0deg,#ffb52e5c 9deg 15deg,transparent 24deg); --fade:linear-gradient(#000 20%,transparent); }
-[data-theme=campfire] { color-scheme:dark; --bg:#0d1a17; --panel:#152622; --text:#f3efdf; --muted:#a5b8aa; --line:#2d453d; --accent:#ff8248; --on:#2a0d00; --string:#d8a864;
+[data-theme=campfire] { color-scheme:dark; --bg:#0d1a17; --panel:#152622; --text:#f3efdf; --muted:#a5b8aa; --line:#2d453d; --accent:#ff8248; --on:#2a0d00; --pop:#ffd04a; --string:#d8a864;
   --scene:radial-gradient(70% 420px at 50% 560px,#ff6a2a3d,transparent),radial-gradient(1.5px 1.5px at 12% 90px,#fff,transparent),radial-gradient(1px 1px at 31% 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 56% 120px,#ffe,transparent),radial-gradient(1px 1px at 73% 64px,#fff,transparent),radial-gradient(1.5px 1.5px at 91% 150px,#ffe,transparent); }
-[data-theme=notebook] { color-scheme:light; --bg:#f3f7fb; --panel:#ffffff; --text:#16264f; --muted:#52607f; --line:#c5d4e6; --accent:#c8203a; --on:#ffffff; --string:#4a6299; --display:"Young Serif",Georgia,serif; --display-weight:400;
+[data-theme=notebook] { color-scheme:light; --bg:#f3f7fb; --panel:#ffffff; --text:#16264f; --muted:#52607f; --line:#c5d4e6; --accent:#c8203a; --on:#ffffff; --pop:#16264f; --string:#4a6299; --display:"Young Serif",Georgia,serif; --display-weight:400;
   --m:max(7px,4vw - 14px); --backdrop:linear-gradient(90deg,transparent var(--m),#e5626f80 var(--m) calc(var(--m) + 2px),transparent 0),repeating-linear-gradient(transparent 0 31px,#cfdeee 31px 32px); }
-[data-theme=vinyl] { color-scheme:light; --bg:#f0b43c; --panel:#ffd678; --text:#38160d; --muted:#6a3a1c; --line:#c98a26; --accent:#0c5f5c; --on:#ffffff; --string:#7a2f16;
+[data-theme=vinyl] { color-scheme:light; --bg:#f0b43c; --panel:#ffd678; --text:#38160d; --muted:#6a3a1c; --line:#c98a26; --accent:#0c5f5c; --on:#ffffff; --pop:#d5482a; --string:#7a2f16;
   --r:min(300px,26vw); --scene:radial-gradient(circle at 100% 0,#d5482a calc(var(--r)*.3),#ffd678 calc(var(--r)*.3 + 1px) calc(var(--r)*.34),transparent calc(var(--r)*.34 + 1px)),radial-gradient(circle at 100% 0,transparent var(--r),var(--bg) calc(var(--r) + 1px)),repeating-radial-gradient(circle at 100% 0,#38160d 0 5px,#54291a 5px 7px); }
-[data-theme=festival] { color-scheme:light; --bg:#c9b8ff; --panel:#e7deff; --text:#1d1147; --muted:#493c78; --line:#a08be3; --accent:#1d1147; --on:#d4ff4f; --string:#5b35d6;
+[data-theme=festival] { color-scheme:light; --bg:#c9b8ff; --panel:#e7deff; --text:#1d1147; --muted:#493c78; --line:#a08be3; --accent:#1d1147; --on:#d4ff4f; --pop:#d4ff4f; --string:#5b35d6;
   --r:min(300px,26vw); --scene:radial-gradient(circle at 0 0,#ff9fcf calc(var(--r)*.8),transparent calc(var(--r)*.8 + 1px)),radial-gradient(circle at 100% 330px,#d4ff4f var(--r),transparent calc(var(--r) + 1px)); }
 
 * { box-sizing:border-box; }
@@ -52,6 +52,13 @@ header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space
 #picked { min-height:clamp(210px,25vw,270px); display:flex; flex-direction:column; justify-content:flex-end; max-width:860px; }
 h2 { font-family:var(--display,"Bricolage",sans-serif); font-weight:var(--display-weight,800); font-size:clamp(2.6rem,8vw,5.6rem); line-height:1; letter-spacing:-.025em; margin:0; overflow-wrap:break-word; text-wrap:balance; }
 h2.long { font-size:clamp(2.1rem,5.6vw,4rem); }
+#picked { position:relative; }
+.word,.word span { display:inline-block; }
+.reel { position:absolute; left:0; right:0; overflow:hidden; pointer-events:none; mask-image:linear-gradient(transparent,#000 25% 75%,transparent); }
+.reel div { font-family:var(--display,"Bricolage",sans-serif); font-weight:var(--display-weight,800); font-size:clamp(2.1rem,6.5vw,4.4rem); line-height:1.25; letter-spacing:-.025em; white-space:nowrap; }
+.reel div:nth-child(3n) { color:var(--accent); }
+#burst { position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+.hidden { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%); }
 #picked .meta { font-size:1.1rem; margin:14px 0 0; }
 #picked .links { margin-top:14px; min-height:48px; }
 #picked .links a { background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:10px 20px; font-weight:600; text-decoration:none; }
@@ -120,7 +127,8 @@ li a { padding:10px 0; font-size:.95rem; }
   </fieldset>
 </header>
 <section class="stage" aria-label="Picked song">
-  <div id="picked" aria-live="polite"><h2>What do we play next?</h2><p class="meta">Choose a genre below, or just hit the pick.</p><div class="links"></div></div>
+  <p id="announce" class="hidden" aria-live="polite"></p>
+  <div id="picked"><h2>What do we play next?</h2><p class="meta">Choose a genre below, or just hit the pick.</p><div class="links"></div></div>
   <div class="guitar">
     <svg class="strings" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"></svg>
     <button id="random" type="button"><svg viewBox="0 0 164 176" aria-hidden="true"><path d="M82 4C118 4 142 9 154 20C166 32 160 58 148 86C132 124 108 172 82 172C56 172 32 124 16 86C4 58 -2 32 10 20C22 9 46 4 82 4Z"/></svg>Random<br>song</button>
@@ -236,12 +244,7 @@ $("random").onclick = () => {
   }
   last = pool[Math.floor(Math.random() * pool.length)];
   seen.add(last);
-  const title = el("h2", last.Name, last.Name.length > 22 ? "long" : "");
-  $("picked").replaceChildren(title, el("p", details(last), "meta"), links(last));
-  strum();
-  if (!calm.matches) title.animate(
-    [{ opacity: 0, transform: "translateY(24px)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "none" }],
-    { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+  reveal(last, found);
 };
 
 $("clear").onclick = () => {
@@ -280,11 +283,132 @@ function pluck(s, force, delay = 0) {
   s.start = performance.now() + delay;
   frame ||= requestAnimationFrame(swing);
 }
-function strum() {
-  strings.forEach((s, i) => pluck(s, 26, i * 35));
-  if (!calm.matches) $("random").animate(
-    [{ transform: "none" }, { transform: "translateY(-16px) rotate(-7deg)", offset: .2 }, { transform: "translateY(20px) rotate(6deg)", offset: .55 }, { transform: "none" }],
-    { duration: 420, easing: "ease-out" });
+
+// The reveal: the pick shreds while song names race past, then the title slams in.
+const LAND = 950; // milliseconds from the click until the title lands
+let landing = 0;
+
+function reveal(song, found) {
+  clearTimeout(landing);
+  const title = el("h2", "", song.Name.length > 22 ? "long" : "");
+  const info = el("p", details(song), "meta"), buttons = links(song);
+  $("picked").replaceChildren(title, info, buttons);
+  if (calm.matches) {
+    title.textContent = song.Name;
+    $("announce").textContent = song.Name + ", " + details(song);
+    return;
+  }
+  const letters = splitLetters(title, song.Name);
+  // Hidden but already in place, so nothing on the page jumps when the title lands.
+  for (const e of [title, info, buttons]) e.style.visibility = "hidden";
+  spinReel(title, song, found);
+  shred();
+  landing = setTimeout(() => {
+    for (const e of [title, info, buttons]) e.style.visibility = "";
+    $("announce").textContent = song.Name + ", " + details(song);
+    const gap = Math.min(28, 420 / letters.length);
+    letters.forEach((l, i) => l.animate([
+      { opacity: 0, transform: `translateY(.9em) rotate(${i % 2 ? 24 : -24}deg) scale(.4)`, easing: "cubic-bezier(.1,.7,.3,1)" },
+      { opacity: 1, transform: `translateY(-.16em) rotate(${i % 2 ? -5 : 5}deg) scale(1.12)`, offset: .5, easing: "ease-in-out" },
+      { transform: "translateY(.04em) scale(.98)", offset: .78, easing: "ease-in-out" },
+      { transform: "none" },
+    ], { duration: 560, delay: i * gap, fill: "backwards" }));
+    [info, buttons].forEach((e, i) => e.animate(
+      [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }],
+      { duration: 380, delay: 380 + i * 90, fill: "backwards", easing: "cubic-bezier(.2,.8,.2,1)" }));
+    strings.forEach((s, i) => pluck(s, 34, i * 12));
+    burst();
+  }, LAND);
+}
+
+function splitLetters(title, name) {
+  title.setAttribute("aria-label", name);
+  const letters = [];
+  name.split(/\s+/).forEach((w, i) => {
+    if (i) title.append(" ");
+    const word = el("span", "", "word");
+    for (const c of w.normalize("NFC")) {
+      const letter = el("span", c);
+      letters.push(letter);
+      word.append(letter);
+    }
+    title.append(word);
+  });
+  return letters;
+}
+
+function spinReel(title, song, found) {
+  const from = (found.length > 3 ? found : songs).filter(s => s !== song);
+  const reel = el("div", "", "reel"), strip = el("section");
+  reel.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 14; i++) strip.append(el("div", from[Math.floor(Math.random() * from.length)].Name));
+  reel.append(strip);
+  $("picked").append(reel);
+  const line = strip.firstChild.offsetHeight, height = line * 1.7;
+  reel.style.height = height + "px";
+  reel.style.top = title.offsetTop + title.offsetHeight / 2 - height / 2 + "px";
+  strip.animate(
+    [{ transform: `translateY(${height}px)`, filter: "blur(3px)" }, { filter: "blur(2px)", offset: .6 }, { transform: `translateY(${-strip.offsetHeight}px)`, filter: "blur(0)" }],
+    { duration: LAND, easing: "cubic-bezier(.3,.1,.75,.9)", fill: "both" }
+  ).onfinish = () => reel.remove();
+}
+
+function shred() {
+  const button = $("random");
+  button.getAnimations().forEach(a => a.cancel());
+  const up = "translateY(-18px) rotate(-9deg)", down = "translateY(22px) rotate(8deg)";
+  button.animate([
+    { transform: "none" }, { transform: down, offset: .1 }, { transform: up, offset: .22 }, { transform: down, offset: .34 },
+    { transform: up, offset: .46 }, { transform: down, offset: .58 }, { transform: "translateY(-20px) rotate(-14deg) scale(1.08)", offset: .76 },
+    { transform: "translateY(26px) rotate(6deg) scale(1.02)", offset: .84 }, { transform: "none" },
+  ], { duration: LAND / .84, easing: "linear" });
+  [0, .2, .4, .6].forEach((t, n) => strings.forEach((s, i) =>
+    setTimeout(pluck, t * LAND + (n % 2 ? 5 - i : i) * 14, s, 20)));
+}
+
+// Small guitar picks fly up from the big one.
+const pickShape = new Path2D("M0-10C5-10 9-9 10-7C12-5 11-1 9 3C7 8 3 14 0 14C-3 14-7 8-9 3C-11-1-12-5-10-7C-9-9-5-10 0-10Z");
+let flying = 0;
+function burst() {
+  cancelAnimationFrame(flying);
+  $("burst")?.remove();
+  const canvas = el("canvas");
+  canvas.id = "burst";
+  document.body.append(canvas);
+  const scale = Math.min(devicePixelRatio || 1, 2), g = canvas.getContext("2d");
+  canvas.width = innerWidth * scale;
+  canvas.height = innerHeight * scale;
+  const css = getComputedStyle(root), colors = ["--accent", "--pop", "--string", "--pop"].map(c => css.getPropertyValue(c).trim());
+  const box = $("random").getBoundingClientRect();
+  const reach = Math.min(1, innerWidth / 900);
+  const picks = Array.from({ length: innerWidth < 600 ? 32 : 54 }, (_, i) => ({
+    x: box.left + box.width / 2, y: box.top + 30,
+    vx: (Math.random() - .5) * 1500 * reach, vy: -500 - Math.random() * 750,
+    size: .6 + Math.random() * .9, angle: Math.random() * 6, spin: (Math.random() - .5) * 14,
+    flip: Math.random() * 6, color: colors[i % colors.length],
+  }));
+  const start = performance.now();
+  let before = start;
+  flying = requestAnimationFrame(function fly(now) {
+    const dt = Math.min(.04, Math.max(0, now - before) / 1000), age = (now - start) / 1000;
+    before = now;
+    if (age > 1.9) return canvas.remove();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.globalAlpha = Math.min(1, Math.max(0, (1.9 - age) / .5));
+    for (const p of picks) {
+      p.vy += 1700 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.angle += p.spin * dt;
+      g.setTransform(scale, 0, 0, scale, p.x * scale, p.y * scale);
+      g.rotate(p.angle);
+      g.scale(p.size * Math.cos(p.flip + age * 9), p.size); // turning over in the air
+      g.fillStyle = p.color;
+      g.fill(pickShape);
+    }
+    flying = requestAnimationFrame(fly);
+  });
 }
 const guitar = document.querySelector(".guitar");
 let lastY = null;
