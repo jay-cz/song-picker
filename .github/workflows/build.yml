@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency: build
 jobs:
   build:
@@ -17,9 +18,15 @@ jobs:
       - run: python3 build.py
       - name: Save the rebuilt page
         run: |
-          git add song-picker.html
+          git add docs/index.html
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Rebuild song picker"
           git push
+      # Commits made by a workflow don't publish the site by themselves.
+      - name: Publish the site
+        if: github.event.repository.has_pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

@@ -1,4 +1,4 @@
-"""Build song-picker.html from songs.csv and template.html.
+"""Build docs/index.html from songs.csv and template.html.
 
 Run: python3 build.py   (GitHub also runs it whenever songs.csv changes)
 """
@@ -34,10 +34,10 @@ def main():
     # "<" is escaped so that no cell can close the <script> tag.
     data = json.dumps(songs, ensure_ascii=False).replace("<", "\\u003c")
     template = (HERE / "template.html").read_text(encoding="utf-8")
-    (HERE / "song-picker.html").write_text(
+    (HERE / "docs" / "index.html").write_text(
         template.replace("/*SONGS*/[]", data), encoding="utf-8"
     )
-    print(f"Built song-picker.html with {len(songs)} songs")
+    print(f"Built docs/index.html with {len(songs)} songs")
 
 
 if __name__ == "__main__":
