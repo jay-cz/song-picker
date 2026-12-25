@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song Picker</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f4ef; --card:#fff; --text:#24211c; --muted:#6b645a; --line:#d9d3c8; --accent:#a3431f; --on:#fff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1b1916; --card:#272420; --text:#f0ebe2; --muted:#b0a798; --line:#454038; --accent:#f0935f; --on:#24140b; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,sans-serif; }
+main { max-width:760px; margin:auto; padding:20px 16px 48px; }
+h1 { font-size:1.5rem; margin:0 0 16px; }
+h2 { font-size:1.6rem; line-height:1.2; margin:0; overflow-wrap:anywhere; }
+button,select,input { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; min-height:44px; padding:8px 12px; }
+button { cursor:pointer; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+#genres { display:flex; flex-wrap:wrap; gap:8px; border:0; padding:0; margin:0 0 12px; }
+legend { padding:0; margin-bottom:6px; color:var(--muted); }
+#genres button[aria-pressed=true], #random { background:var(--accent); border-color:var(--accent); color:var(--on); }
+.filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+label { color:var(--muted); font-size:.9rem; }
+label > * { display:block; width:100%; margin-top:4px; color:var(--text); font-size:1rem; }
+#random { width:100%; font-weight:600; font-size:1.1rem; min-height:52px; }
+#random:disabled { opacity:.5; cursor:default; }
+#picked { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:16px; }
+.meta { color:var(--muted); font-size:.9rem; }
+.links { display:flex; flex-wrap:wrap; gap:4px 16px; }
+a { color:var(--accent); display:inline-block; padding:6px 0; }
+#count { margin:20px 0 4px; color:var(--muted); }
+ul { list-style:none; margin:0; padding:0; }
+li { border-top:1px solid var(--line); padding:10px 0; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+<h1>Song Picker</h1>
+<fieldset id="genres"><legend>Genre (pick one or more)</legend></fieldset>
+<div class="filters">
+  <label>Language<select id="lang"></select></label>
+  <label>Tagged by<select id="tag"></select></label>
+  <label>Search<input id="search" type="search" placeholder="Song or artist"></label>
+</div>
+<button id="random" type="button">Random song</button>
+<div id="picked" aria-live="polite" hidden></div>
+<p id="count" role="status"></p>
+<ul id="list"></ul>
+</main>
+<script>
+const songs = /*SONGS*/[];
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const parts = (s, sep) => s.split(sep).map(x => x.trim()).filter(Boolean);
+const isUrl = s => /^https?:\/\//i.test(s);
+
+for (const s of songs) {
+  s.genres = parts(s.Genre, ";");
+  if (!s.genres.length) s.genres = ["No genre"];
+  s.langs = parts(s.Lang, "/");
+  s.tags = parts(s["Tagged by"], ",");
+  s.text = plain(s.Name + " " + s.Autor);
+}
+const values = key => [...new Set(songs.flatMap(s => s[key]))].sort((a, b) => a.localeCompare(b));
+
+const chosen = new Set();
+let seen = new Set();
+let last = null;
+
+for (const g of values("genres")) {
+  const b = el("button", `${g} (${songs.filter(s => s.genres.includes(g)).length})`);
+  b.type = "button";
+  b.setAttribute("aria-pressed", "false");
+  b.onclick = () => {
+    chosen.has(g) ? chosen.delete(g) : chosen.add(g);
+    b.setAttribute("aria-pressed", chosen.has(g));
+    render();
+  };
+  $("genres").append(b);
+}
+const names = { Cz: "Czech", En: "English", Sk: "Slovak", It: "Italian", Fr: "French" };
+for (const [id, key, all] of [["lang", "langs", "All languages"], ["tag", "tags", "Anyone"]]) {
+  $(id).append(new Option(all, ""), ...values(key).map(v => new Option(names[v] || v, v)));
+  $(id).onchange = render;
+}
+$("search").oninput = render;
+
+function matches() {
+  const q = plain($("search").value.trim());
+  return songs.filter(s =>
+    (!chosen.size || s.genres.some(g => chosen.has(g))) &&
+    (!$("lang").value || s.langs.includes($("lang").value)) &&
+    (!$("tag").value || s.tags.includes($("tag").value)) &&
+    s.text.includes(q));
+}
+
+function links(s) {
+  const box = el("div", "", "links");
+  const add = (text, href) => {
+    const a = el("a", text);
+    a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+    box.append(a);
+  };
+  const urls = [s.Chords, s.Youtube, s.Misc].filter(isUrl);
+  const isVideo = u => /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be)\//i.test(u);
+  const query = encodeURIComponent((s.Autor === "-" ? "" : s.Autor + " ") + s.Name);
+  const chords = urls.find(u => !isVideo(u)), video = urls.find(isVideo);
+  add(chords ? "Chords" : "Search for chords", chords || "https://www.google.com/search?q=" + query + "%20chords");
+  add(video ? "YouTube" : "Search YouTube", video || "https://www.youtube.com/results?search_query=" + query);
+  return box;
+}
+const details = s => [s.Autor === "-" ? "" : s.Autor, s.genres.join(", "), s.Capo && "Capo / key: " + s.Capo].filter(Boolean).join(" · ");
+
+function render() {
+  const found = matches();
+  $("count").textContent = found.length ? `${found.length} of ${songs.length} songs` : "No songs match. Try fewer filters.";
+  $("random").disabled = !found.length;
+  $("list").replaceChildren(...found.map(s => {
+    const li = el("li");
+    li.append(el("strong", s.Name), el("div", details(s), "meta"), links(s));
+    return li;
+  }));
+}
+
+// Each matching song comes up once before any of them repeats.
+$("random").onclick = () => {
+  const found = matches();
+  let pool = found.filter(s => !seen.has(s));
+  if (!pool.length) {
+    found.forEach(s => seen.delete(s));
+    pool = found.length > 1 ? found.filter(s => s !== last) : found;
+  }
+  last = pool[Math.floor(Math.random() * pool.length)];
+  seen.add(last);
+  $("picked").replaceChildren(el("h2", last.Name), el("p", details(last), "meta"), links(last));
+  $("picked").hidden = false;
+};
+render();
+</script>
+</body>
+</html>
