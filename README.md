@@ -21,3 +21,7 @@ Example: `En,Oasis,Wonderwall,Alternative,Capo 2,FALSE,https://example.com/chord
 - Separate several genres with a semicolon: `Rock; Campfire`.
 - A new genre appears in the picker by itself. Just type it in the Genre column.
 - If the page doesn't update, the **Actions** tab says which line of the list has a problem.
+
+## Change the look
+
+Edit `template.html`. The colours of each theme (Stage, Campfire, Notebook, Vinyl, Festival) are at the top. The fonts in `fonts/` are free to use under the Open Font License.

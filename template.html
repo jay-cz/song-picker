@@ -1,49 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="stage">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17111f">
 <title>Song Picker</title>
+<script>
+// Runs before the page is drawn, so the saved theme never flashes.
+(() => {
+  let saved;
+  try { saved = localStorage.getItem("song-picker-theme"); } catch {}
+  const known = ["stage", "campfire", "notebook", "vinyl", "festival"];
+  document.documentElement.dataset.theme = known.includes(saved) ? saved
+    : matchMedia("(prefers-color-scheme: light)").matches ? "notebook" : "stage";
+})();
+</script>
 <style>
-:root { color-scheme: light dark; --bg:#f6f4ef; --card:#fff; --text:#24211c; --muted:#6b645a; --line:#d9d3c8; --accent:#a3431f; --on:#fff; }
-@media (prefers-color-scheme: dark) { :root { --bg:#1b1916; --card:#272420; --text:#f0ebe2; --muted:#b0a798; --line:#454038; --accent:#f0935f; --on:#24140b; } }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,sans-serif; }
-main { max-width:760px; margin:auto; padding:20px 16px 48px; }
-h1 { font-size:1.5rem; margin:0 0 16px; }
-h2 { font-size:1.6rem; line-height:1.2; margin:0; overflow-wrap:anywhere; }
-button,select,input { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; min-height:44px; padding:8px 12px; }
-button { cursor:pointer; }
-:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-#genres { display:flex; flex-wrap:wrap; gap:8px; border:0; padding:0; margin:0 0 12px; }
-legend { padding:0; margin-bottom:6px; color:var(--muted); }
-#genres button[aria-pressed=true], #random { background:var(--accent); border-color:var(--accent); color:var(--on); }
-.filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
-label { color:var(--muted); font-size:.9rem; }
-label > * { display:block; width:100%; margin-top:4px; color:var(--text); font-size:1rem; }
-#random { width:100%; font-weight:600; font-size:1.1rem; min-height:52px; }
-#random:disabled { opacity:.5; cursor:default; }
-#picked { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:16px; }
-.meta { color:var(--muted); font-size:.9rem; }
-.links { display:flex; flex-wrap:wrap; gap:4px 16px; }
-a { color:var(--accent); display:inline-block; padding:6px 0; }
-#count { margin:20px 0 4px; color:var(--muted); }
-ul { list-style:none; margin:0; padding:0; }
-li { border-top:1px solid var(--line); padding:10px 0; overflow-wrap:anywhere; }
+/*FONTS*/
+/* To change a theme, edit its colours here. */
+[data-theme=stage] { color-scheme:dark; --bg:#17111f; --panel:#231a2e; --text:#f6effb; --muted:#b9a9c6; --line:#43344f; --accent:#ffb52e; --on:#241500; --string:#d9d2e0;
+  --scene:conic-gradient(from 150deg at 18% -60px,transparent 0deg,#ff4f9a66 9deg 15deg,transparent 24deg),conic-gradient(from 186deg at 82% -60px,transparent 0deg,#ffb52e5c 9deg 15deg,transparent 24deg); --fade:linear-gradient(#000 20%,transparent); }
+[data-theme=campfire] { color-scheme:dark; --bg:#0d1a17; --panel:#152622; --text:#f3efdf; --muted:#a5b8aa; --line:#2d453d; --accent:#ff8248; --on:#2a0d00; --string:#d8a864;
+  --scene:radial-gradient(70% 420px at 50% 560px,#ff6a2a3d,transparent),radial-gradient(1.5px 1.5px at 12% 90px,#fff,transparent),radial-gradient(1px 1px at 31% 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 56% 120px,#ffe,transparent),radial-gradient(1px 1px at 73% 64px,#fff,transparent),radial-gradient(1.5px 1.5px at 91% 150px,#ffe,transparent); }
+[data-theme=notebook] { color-scheme:light; --bg:#f3f7fb; --panel:#ffffff; --text:#16264f; --muted:#52607f; --line:#c5d4e6; --accent:#c8203a; --on:#ffffff; --string:#4a6299; --display:"Young Serif",Georgia,serif; --display-weight:400;
+  --m:max(7px,4vw - 14px); --backdrop:linear-gradient(90deg,transparent var(--m),#e5626f80 var(--m) calc(var(--m) + 2px),transparent 0),repeating-linear-gradient(transparent 0 31px,#cfdeee 31px 32px); }
+[data-theme=vinyl] { color-scheme:light; --bg:#f0b43c; --panel:#ffd678; --text:#38160d; --muted:#6a3a1c; --line:#c98a26; --accent:#0c5f5c; --on:#ffffff; --string:#7a2f16;
+  --r:min(300px,26vw); --scene:radial-gradient(circle at 100% 0,#d5482a calc(var(--r)*.3),#ffd678 calc(var(--r)*.3 + 1px) calc(var(--r)*.34),transparent calc(var(--r)*.34 + 1px)),radial-gradient(circle at 100% 0,transparent var(--r),var(--bg) calc(var(--r) + 1px)),repeating-radial-gradient(circle at 100% 0,#38160d 0 5px,#54291a 5px 7px); }
+[data-theme=festival] { color-scheme:light; --bg:#c9b8ff; --panel:#e7deff; --text:#1d1147; --muted:#493c78; --line:#a08be3; --accent:#1d1147; --on:#d4ff4f; --string:#5b35d6;
+  --r:min(300px,26vw); --scene:radial-gradient(circle at 0 0,#ff9fcf calc(var(--r)*.8),transparent calc(var(--r)*.8 + 1px)),radial-gradient(circle at 100% 330px,#d4ff4f var(--r),transparent calc(var(--r) + 1px)); }
+
+* { box-sizing:border-box; }
+html { background:var(--bg); }
+body { margin:0; color:var(--text); font:400 1rem/1.5 "Bricolage",system-ui,sans-serif; position:relative; isolation:isolate; background-color:var(--bg); background-image:var(--backdrop,none); min-height:100vh; overflow-x:clip; }
+body::before { content:""; position:absolute; inset:0 0 auto; height:900px; z-index:-1; background:var(--scene,none); mask-image:var(--fade,none); }
+main { max-width:1120px; margin:auto; padding:20px clamp(16px,4vw,40px) 64px; }
+h1 { font-size:1.15rem; font-weight:700; margin:0; }
+button,select,input { font:inherit; color:inherit; }
+button,select,a { cursor:pointer; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px; }
+fieldset { border:0; padding:0; margin:0; min-width:0; }
+legend { padding:0; }
+
+header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; }
+#themes { display:flex; background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:4px; max-width:100%; }
+#themes label { position:relative; display:grid; place-items:center; min-height:40px; padding:0 14px; border-radius:99px; font-size:.9rem; cursor:pointer; }
+#themes input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+#themes label:has(:checked) { background:var(--accent); color:var(--on); font-weight:600; }
+#themes label:has(:focus-visible) { outline:3px solid var(--text); outline-offset:2px; }
+
+.stage { padding:clamp(36px,7vw,80px) 0 0; }
+#picked { min-height:clamp(210px,25vw,270px); display:flex; flex-direction:column; justify-content:flex-end; max-width:860px; }
+h2 { font-family:var(--display,"Bricolage",sans-serif); font-weight:var(--display-weight,800); font-size:clamp(2.6rem,8vw,5.6rem); line-height:1; letter-spacing:-.025em; margin:0; overflow-wrap:break-word; text-wrap:balance; }
+h2.long { font-size:clamp(2.1rem,5.6vw,4rem); }
+#picked .meta { font-size:1.1rem; margin:14px 0 0; }
+#picked .links { margin-top:14px; min-height:48px; }
+#picked .links a { background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:10px 20px; font-weight:600; text-decoration:none; }
+#picked .links a:hover { border-color:var(--accent); }
+
+.guitar { position:relative; height:220px; margin:20px calc(50% - 50vw) 0; overflow:hidden; }
+.guitar svg.strings { position:absolute; inset:0; width:100%; height:100%; }
+.strings path { fill:none; stroke:var(--string); vector-effect:non-scaling-stroke; }
+#random { position:absolute; top:22px; left:50%; width:164px; height:176px; margin-left:-82px; padding:0 0 30px; border:0; background:none; color:var(--on); font-weight:700; font-size:1.35rem; line-height:1.1; touch-action:manipulation; }
+#random svg { position:absolute; inset:0; width:100%; height:100%; z-index:-1; fill:var(--accent); filter:drop-shadow(0 10px 14px #0005); transition:transform .2s; }
+#random { isolation:isolate; }
+#random:hover:not(:disabled) svg { transform:rotate(-4deg) scale(1.04); }
+#random:disabled { opacity:.45; cursor:default; }
+
+.filters { display:grid; gap:18px; margin-top:28px; }
+#genres legend { font-weight:600; margin-bottom:10px; }
+#genres div { display:flex; flex-wrap:wrap; gap:8px; }
+#genres button { min-height:44px; padding:8px 16px; background:var(--panel); border:1px solid var(--line); border-radius:99px; transition:border-color .15s; }
+#genres button:hover { border-color:var(--accent); }
+#genres button span { color:var(--muted); font-size:.85rem; margin-left:6px; font-variant-numeric:tabular-nums; }
+#genres button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on); font-weight:600; }
+#genres button[aria-pressed=true] span { color:inherit; }
+.fields { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; }
+.fields label { font-size:.9rem; font-weight:600; min-width:0; }
+.fields select,.fields input { display:block; width:100%; min-height:48px; margin-top:6px; padding:8px 14px; font-size:1rem; font-weight:400; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+.fields input::placeholder { color:var(--muted); opacity:1; }
+
+.bar { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin-top:28px; }
+#count { margin:0; font-weight:600; }
+#clear { background:none; border:0; min-height:44px; padding:0 4px; text-decoration:underline; text-underline-offset:4px; }
+ul { list-style:none; margin:8px 0 0; padding:4px 20px; background:var(--panel); border:1px solid var(--line); border-radius:20px; }
+ul:empty { display:none; }
+li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 24px; padding:12px 0; overflow-wrap:anywhere; }
+li + li { border-top:1px solid var(--line); }
+li strong { font-size:1.1rem; font-weight:650; display:block; line-height:1.3; }
+.meta { color:var(--muted); }
+li .meta { font-size:.95rem; }
+.links { display:flex; flex-wrap:wrap; gap:4px 18px; }
+a { color:var(--text); text-decoration-color:var(--accent); text-decoration-thickness:2px; text-underline-offset:5px; }
+li a { padding:10px 0; font-size:.95rem; }
+
+@media (max-width:640px) {
+  #themes { width:100%; }
+  #themes label { flex:1 1 auto; padding:0 6px; font-size:.82rem; }
+  .fields { grid-template-columns:1fr 1fr; }
+  .fields label:first-child { grid-column:1/-1; }
+  li { grid-template-columns:minmax(0,1fr); }
+  ul { padding:4px 16px; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+::view-transition-old(root) { animation:none; }
+::view-transition-new(root) { animation:reveal .5s ease-out; }
+@keyframes reveal { from { clip-path:circle(0 at var(--x,50%) var(--y,0)); } to { clip-path:circle(150vmax at var(--x,50%) var(--y,0)); } }
 </style>
 </head>
 <body>
 <main>
-<h1>Song Picker</h1>
-<fieldset id="genres"><legend>Genre (pick one or more)</legend></fieldset>
-<div class="filters">
-  <label>Language<select id="lang"></select></label>
-  <label>Tagged by<select id="tag"></select></label>
-  <label>Search<input id="search" type="search" placeholder="Song or artist"></label>
-</div>
-<button id="random" type="button">Random song</button>
-<div id="picked" aria-live="polite" hidden></div>
-<p id="count" role="status"></p>
+<header>
+  <h1>Song Picker</h1>
+  <fieldset id="themes" aria-label="Theme">
+    <label><input type="radio" name="theme" value="stage">Stage</label>
+    <label><input type="radio" name="theme" value="campfire">Campfire</label>
+    <label><input type="radio" name="theme" value="notebook">Notebook</label>
+    <label><input type="radio" name="theme" value="vinyl">Vinyl</label>
+    <label><input type="radio" name="theme" value="festival">Festival</label>
+  </fieldset>
+</header>
+<section class="stage" aria-label="Picked song">
+  <div id="picked" aria-live="polite"><h2>What do we play next?</h2><p class="meta">Choose a genre below, or just hit the pick.</p><div class="links"></div></div>
+  <div class="guitar">
+    <svg class="strings" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <button id="random" type="button"><svg viewBox="0 0 164 176" aria-hidden="true"><path d="M82 4C118 4 142 9 154 20C166 32 160 58 148 86C132 124 108 172 82 172C56 172 32 124 16 86C4 58 -2 32 10 20C22 9 46 4 82 4Z"/></svg>Random<br>song</button>
+  </div>
+</section>
+<section class="filters" aria-label="Filters">
+  <fieldset id="genres"><legend>Genres</legend><div></div></fieldset>
+  <div class="fields">
+    <label>Search<input id="search" type="search" placeholder="Song or artist"></label>
+    <label>Language<select id="lang"></select></label>
+    <label>Tagged by<select id="tag"></select></label>
+  </div>
+</section>
+<div class="bar"><p id="count" role="status"></p><button id="clear" type="button" hidden>Clear filters</button></div>
 <ul id="list"></ul>
 </main>
 <script>
@@ -73,7 +164,8 @@ let seen = new Set();
 let last = null;
 
 for (const g of values("genres")) {
-  const b = el("button", `${g} (${songs.filter(s => s.genres.includes(g)).length})`);
+  const b = el("button", g);
+  b.append(el("span", String(songs.filter(s => s.genres.includes(g)).length)));
   b.type = "button";
   b.setAttribute("aria-pressed", "false");
   b.onclick = () => {
@@ -81,7 +173,7 @@ for (const g of values("genres")) {
     b.setAttribute("aria-pressed", chosen.has(g));
     render();
   };
-  $("genres").append(b);
+  $("genres").querySelector("div").append(b);
 }
 const names = { Cz: "Czech", En: "English", Sk: "Slovak", It: "Italian", Fr: "French" };
 for (const [id, key, all] of [["lang", "langs", "All languages"], ["tag", "tags", "Anyone"]]) {
@@ -120,9 +212,11 @@ function render() {
   const found = matches();
   $("count").textContent = found.length ? `${found.length} of ${songs.length} songs` : "No songs match. Try fewer filters.";
   $("random").disabled = !found.length;
+  $("clear").hidden = !(chosen.size || $("lang").value || $("tag").value || $("search").value);
   $("list").replaceChildren(...found.map(s => {
-    const li = el("li");
-    li.append(el("strong", s.Name), el("div", details(s), "meta"), links(s));
+    const li = el("li"), text = el("div");
+    text.append(el("strong", s.Name), el("span", details(s), "meta"));
+    li.append(text, links(s));
     return li;
   }));
 }
@@ -137,9 +231,83 @@ $("random").onclick = () => {
   }
   last = pool[Math.floor(Math.random() * pool.length)];
   seen.add(last);
-  $("picked").replaceChildren(el("h2", last.Name), el("p", details(last), "meta"), links(last));
-  $("picked").hidden = false;
+  const title = el("h2", last.Name, last.Name.length > 22 ? "long" : "");
+  $("picked").replaceChildren(title, el("p", details(last), "meta"), links(last));
+  strum();
+  if (!calm.matches) title.animate(
+    [{ opacity: 0, transform: "translateY(24px)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "none" }],
+    { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
 };
+
+$("clear").onclick = () => {
+  chosen.clear();
+  $("genres").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  $("lang").value = $("tag").value = $("search").value = "";
+  render();
+  $("search").focus({ preventScroll: true });
+};
+
+// Six strings that swing when strummed by the pick or crossed by the mouse.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const strings = [0, 1, 2, 3, 4, 5].map(i => {
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.style.strokeWidth = 4.5 - i * 0.65 + "px";
+  document.querySelector(".strings").append(path);
+  return { path, y: 35 + i * 30, start: 0, force: 0 };
+});
+const draw = (s, bend) => s.path.setAttribute("d", `M0 ${s.y}Q500 ${s.y + bend} 1000 ${s.y}`);
+strings.forEach(s => draw(s, 0));
+let frame = 0;
+function swing(now) {
+  let moving = false;
+  for (const s of strings) {
+    if (!s.force) continue;
+    const t = Math.max(0, now - s.start) / 1000;
+    if (t > 1.4) { s.force = 0; draw(s, 0); continue; }
+    draw(s, s.force * Math.exp(-3.5 * t) * Math.sin(75 * t));
+    moving = true;
+  }
+  frame = moving ? requestAnimationFrame(swing) : 0;
+}
+function pluck(s, force, delay = 0) {
+  if (calm.matches) return;
+  s.force = force;
+  s.start = performance.now() + delay;
+  frame ||= requestAnimationFrame(swing);
+}
+function strum() {
+  strings.forEach((s, i) => pluck(s, 26, i * 35));
+  if (!calm.matches) $("random").animate(
+    [{ transform: "none" }, { transform: "translateY(-16px) rotate(-7deg)", offset: .2 }, { transform: "translateY(20px) rotate(6deg)", offset: .55 }, { transform: "none" }],
+    { duration: 420, easing: "ease-out" });
+}
+const guitar = document.querySelector(".guitar");
+let lastY = null;
+guitar.onpointermove = e => {
+  if (e.pointerType !== "mouse") return;
+  const y = e.clientY - guitar.getBoundingClientRect().top;
+  if (lastY !== null) for (const s of strings) if ((lastY - s.y) * (y - s.y) < 0) pluck(s, 14);
+  lastY = y;
+};
+guitar.onpointerleave = () => { lastY = null; };
+
+const root = document.documentElement;
+function setTheme(name) {
+  root.dataset.theme = name;
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--bg").trim();
+}
+for (const input of document.querySelectorAll("#themes input")) {
+  input.checked = input.value === root.dataset.theme;
+  input.onchange = () => {
+    try { localStorage.setItem("song-picker-theme", input.value); } catch {}
+    const box = input.parentElement.getBoundingClientRect();
+    root.style.setProperty("--x", box.left + box.width / 2 + "px");
+    root.style.setProperty("--y", box.top + box.height / 2 + "px");
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(() => setTheme(input.value));
+    else setTheme(input.value);
+  };
+}
+setTheme(root.dataset.theme);
 render();
 </script>
 </body>

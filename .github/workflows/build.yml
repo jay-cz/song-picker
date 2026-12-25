@@ -2,7 +2,7 @@ name: Rebuild song picker
 on:
   push:
     branches: [main]
-    paths: [songs.csv, template.html, build.py]
+    paths: [songs.csv, template.html, build.py, "fonts/**"]
   workflow_dispatch:
 permissions:
   contents: write
