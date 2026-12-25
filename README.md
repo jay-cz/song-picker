@@ -1,6 +1,8 @@
 # Song Picker
 
-Helps choose which song to practise, by genre or at random.
+We made this project because we wanted a way to play random things at our rehearsals. Instead of discussing what to play next, we press a button and play the song that comes up.
+
+The picker chooses from our own song list. It can pick from everything, or only from the genres, language or person we select.
 
 ## Use it
 
